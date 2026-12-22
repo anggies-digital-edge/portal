@@ -151,8 +151,8 @@ button{cursor:pointer}
 .tabs button{flex:none;border:0;background:none;border-radius:10px;padding:8px 14px;min-height:40px;font-weight:700;color:var(--muted)}
 .tabs button.on{background:linear-gradient(135deg,var(--mag),var(--pink));color:#fff}
 .search{flex:1 1 200px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 14px;min-height:44px;font-size:16px}
-.qa{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) minmax(0,1.2fr) minmax(0,1.3fr) auto;gap:8px;padding:10px;border-radius:16px;background:linear-gradient(135deg,rgba(128,0,128,.35),rgba(179,41,141,.18));border:1px solid rgba(212,163,71,.4)}
-.qa input,.qa select,.dr input,.dr select,.dr textarea,.md input{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;width:100%}
+.qa{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(0,1.8fr) minmax(0,1.1fr) minmax(0,1.2fr) minmax(0,1.2fr) auto;gap:8px;padding:10px;border-radius:16px;background:linear-gradient(135deg,rgba(128,0,128,.35),rgba(179,41,141,.18));border:1px solid rgba(212,163,71,.4)}
+.qa input,.qa select,.dr input,.dr select,.dr textarea,.md input,.md select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;width:100%}
 @media(max-width:760px){.qa{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.qa .t{grid-column:1/-1}.qa .btn{grid-column:1/-1}}
 </style>
 <main class="wrap">
@@ -161,6 +161,7 @@ button{cursor:pointer}
     <input class="t" id="qaTitle" placeholder="Add a task and press Enter" aria-label="New task">
     <select id="qaProj" aria-label="Project"></select>
     <select id="qaPri" aria-label="Priority"></select>
+    <select id="qaWho" aria-label="Assigned to"></select>
     <input type="date" id="qaDate" aria-label="Date">
     <button class="btn gold" type="submit">Add task</button>
   </form>
@@ -176,6 +177,7 @@ button{cursor:pointer}
       <button data-v="msgs">Messages</button>
     </div>
     <input class="search" id="search" type="search" placeholder="Search tasks and notes" aria-label="Search">
+    <button class="btn gold" id="newProj" type="button">+ New project</button>
   </div>
 
 <style>
@@ -271,6 +273,11 @@ button{cursor:pointer}
 .flag{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.flag b{font:900 22px "Red Hat Display";min-width:2ch;color:var(--red)}
 
 </style>
+  <style>.people{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-4px 0 12px}.people>span{font-size:13px;color:var(--muted);font-weight:700;margin-right:2px}
+.pp{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:4px 12px 4px 4px;min-height:40px;font-weight:700;font-size:14px}.pp.on{border-color:var(--gold2);color:var(--gold2)}.pp small{color:var(--muted);font-weight:500}
+.av2{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:900 13px "Red Hat Display";color:#1a061d;flex:none}
+.tk .who{position:absolute;right:10px;top:10px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:900 13px "Red Hat Display";color:#1a061d;box-shadow:0 0 0 2px var(--card)}.tk h4{padding-right:30px}</style>
+  <div class="people" id="people"></div>
   <section id="view" aria-live="polite"></section>
   <p class="foot">This is a demo with made-up clients and tasks. In the live version, the portal is private behind a login and every change saves straight to Notion. Built by Anggie's Digital Edge.</p>
 </main>
@@ -299,6 +306,7 @@ button{cursor:pointer}
   <div style="display:flex;align-items:center"><h2 style="font-size:20px">Edit task</h2><button class="x" id="drClose" aria-label="Close">×</button></div>
   <label>Task<input id="fTitle"></label>
   <div class="row"><label>Status<select id="fStatus"></select></label><label>Priority<select id="fPri"></select></label></div>
+  <div class="row"><label>Assigned to<select id="fWho"></select></label><span></span></div>
   <div class="row"><label>Date<input type="date" id="fDate"></label><label>Project<select id="fProj"></select></label></div>
   <label>Notes<textarea id="fNotes"></textarea></label>
   <div class="acts"><button class="btn gold" id="fSave">Save changes</button><button class="btn" id="fDone">Mark done</button></div>
@@ -311,6 +319,20 @@ button{cursor:pointer}
   <label>New client<input id="newClient" placeholder="Client or brand name"></label>
   <p>This adds the client to your Notion Spaces and gives them a General tasks project, ready for tasks.</p>
   <button class="btn gold" id="addClient">Add new client</button>
+</div>
+<div class="md" id="pmodal" hidden role="dialog" aria-label="New project">
+  <div style="display:flex;align-items:center"><h2 style="font-size:20px">New project</h2><button class="x" id="pClose" aria-label="Close">×</button></div>
+  <label>Client<select id="pClient"></select></label>
+  <label>Project name<input id="pName" placeholder="For example: Valentine's Campaign"></label>
+  <p>It's added here with the status Active, ready for its first task. In the live version it goes straight into Notion.</p>
+  <button class="btn gold" id="pCreate">Create project</button>
+</div>
+<div class="md" id="tmodal" hidden role="dialog" aria-label="Your team">
+  <div style="display:flex;align-items:center"><h2 style="font-size:20px">Your team</h2><button class="x" id="tClose" aria-label="Close">×</button></div>
+  <p>Add the people who work on your clients' projects. Removing someone keeps their tasks, just unassigned.</p>
+  <div id="tList" style="display:grid;gap:8px"></div>
+  <div class="row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><label>Name<input id="tName" placeholder="For example: Bea"></label><label>Role<input id="tRole" placeholder="For example: Copywriter"></label></div>
+  <button class="btn gold" id="tAdd">Add to team</button>
 </div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -337,6 +359,10 @@ const weekEnd=(()=>{const d=new Date();d.setDate(d.getDate()+(7-d.getDay())%7);r
 const fmtDay=s=>{if(!s)return"";if(s===TODAY)return"Today";const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:"short",day:"numeric"})};
 
 let S={spaces:[],boards:[],projects:[],tasks:[],done:[],sel:0,view:"board",q:"",stat:"",updated:0,calM:null,calDay:""};
+const DEFAULT_TEAM=[{id:"anggie",name:"Anggie",role:"Project lead",c:"#f5d36b"},{id:"jamie",name:"Jamie",role:"Designer",c:"#6db4ff"},{id:"rico",name:"Rico",role:"Video editor",c:"#5fe3a8"},{id:"client",name:"Client",role:"Client review",c:"#ff7aa8"}];
+let TEAM=DEFAULT_TEAM.map(m=>({...m}));
+const TEAM_COLORS=["#a77bff","#ffa35c","#4fd1c5","#f78fb3","#9bd36b","#ffd166","#7aa2ff"];
+function whoInfo(id,space){const m=TEAM.find(x=>x.id===id);if(!m)return null;const nm=id==="client"&&typeof CONTACT!=="undefined"&&CONTACT[space]?CONTACT[space]:m.name;return{...m,name:nm,init:nm[0].toUpperCase()}}
 const CC=["#f5d36b","#ff7aa8","#6db4ff","#5fe3a8","#a77bff","#ffa35c","#4fd1c5"];
 const colorOf=sid=>{const i=S.boards.findIndex(b=>b.id===sid);return CC[(i<0?6:i)%CC.length]};
 try{const c=JSON.parse(localStorage.getItem("ade-demo-cache")||"null");if(c&&c.tasks){Object.assign(S,c,{sel:0,q:"",stat:""});S.view=localStorage.getItem("ade-demo-view")||"board"}}catch{}
@@ -385,16 +411,18 @@ function seed(){
     [SP.peak]:[M("c","The challenge sign-up page looks amazing. When can we go live?",-1,"4:05 PM"),M("me","As soon as the mobile test passes today. I'll send you the link the moment it's ready.",0,"9:15 AM")],
     [SP.casa]:[M("me","Your reopening flyer draft is ready. Take a look whenever you can.",0,"11:02 AM"),M("c","Love it! Approving now.",0,"11:30 AM")],
     [SP.harbor]:[M("me","Welcome aboard! I've sent your onboarding questionnaire. It takes about 10 minutes.",-2,"2:40 PM")]};
-  return{v:2,seeded:TODAY,msgs,spaces,projects,tasks:T.map(([title,status,pri,d,pj,notes])=>({id:rid(),title,status,pri,dateStart:dOff(d),projs:[pj],notes}))}}
+  const W="anggie jamie anggie client anggie rico anggie anggie client anggie anggie client anggie jamie rico anggie anggie anggie jamie client anggie jamie anggie anggie client anggie anggie jamie anggie anggie rico anggie jamie rico anggie".split(" ");
+  return{v:3,seeded:TODAY,msgs,spaces,projects,tasks:T.map(([title,status,pri,d,pj,notes],i)=>({id:rid(),title,status,pri,dateStart:dOff(d),projs:[pj],notes,who:W[i]||"anggie"}))}}
 let store=null;
 function getStore(){if(store)return store;try{store=JSON.parse(localStorage.getItem(DKEY)||"null")}catch{}
   const old=store&&store.seeded&&(new Date(TODAY)-new Date(store.seeded))/864e5>6;
-  if(!store||store.v!==2||old){store=seed();saveStore()}return store}
+  if(!store||store.v!==3||old){store=seed();saveStore()}if(!Array.isArray(store.team)){store.team=DEFAULT_TEAM.map(m=>({...m}));saveStore()}TEAM=store.team;return store}
 function saveStore(){try{localStorage.setItem(DKEY,JSON.stringify(store))}catch{}}
 async function api(op,p){const s=getStore();await new Promise(r=>setTimeout(r,200));
   if(op==="load")return{spaces:s.spaces,projects:s.projects,tasks:s.tasks.filter(t=>t.status!=="Done"&&t.status!=="Archived"),done:s.tasks.filter(t=>t.status==="Done").map(t=>({dateStart:t.dateStart,projs:t.projs}))};
-  if(op==="update"){const t=s.tasks.find(x=>x.id===p.id),c=p.changes||{};if(t){if("title" in c)t.title=c.title;if("status" in c)t.status=c.status;if("pri" in c)t.pri=c.pri;if("date" in c)t.dateStart=c.date||"";if("proj" in c)t.projs=[c.proj];if("notes" in c)t.notes=c.notes}saveStore();return{ok:true}}
-  if(op==="create"){const t=p.task,id=rid();s.tasks.push({id,title:t.title,status:"To-Do",pri:t.pri||"",dateStart:t.date||"",projs:[t.proj],notes:""});saveStore();return{id}}
+  if(op==="update"){const t=s.tasks.find(x=>x.id===p.id),c=p.changes||{};if(t){if("title" in c)t.title=c.title;if("status" in c)t.status=c.status;if("pri" in c)t.pri=c.pri;if("date" in c)t.dateStart=c.date||"";if("proj" in c)t.projs=[c.proj];if("notes" in c)t.notes=c.notes;if("who" in c)t.who=c.who}saveStore();return{ok:true}}
+  if(op==="create"){const t=p.task,id=rid();s.tasks.push({id,title:t.title,status:"To-Do",pri:t.pri||"",dateStart:t.date||"",projs:[t.proj],notes:"",who:t.who||""});saveStore();return{id}}
+  if(op==="addProject"){const id=rid();s.projects.push({id,name:p.name,status:"Active",spaces:[p.space]});saveStore();return{id}}
   if(op==="addClient"){const sid=rid();s.spaces.push({id:sid,name:p.name,status:"Active"});s.projects.push({id:rid(),name:p.name+": General tasks",status:"Active",spaces:[sid]});saveStore();return{id:sid}}
   throw{code:"bad",message:"Unknown request."}}
 async function updateTask(t,changes){await api("update",{id:t.id,changes})}
@@ -417,7 +445,7 @@ async function load(){
     const pids=S.projects.map(p=>p.id),spOf=pj=>(S.projects.find(x=>x.id===pj)||{}).space;
     S.done=r.done.map(d=>{const pj=d.projs.find(i=>pids.includes(i));return{proj:pj,space:spOf(pj),date:localDay(d.dateStart)}}).filter(d=>d.space);
     S.tasks=r.tasks.map(t=>{const pj=t.projs.find(i=>pids.includes(i));
-      return{id:t.id,title:clean(t.title),status:t.status||"",pri:t.pri||"",date:localDay(t.dateStart),dt:/T/.test(t.dateStart)?t.dateStart:"",proj:pj,space:spOf(pj),notes:notes(t.notes)}}).filter(t=>t.space&&(t.title||t.notes));
+      return{id:t.id,title:clean(t.title),status:t.status||"",pri:t.pri||"",date:localDay(t.dateStart),dt:/T/.test(t.dateStart)?t.dateStart:"",proj:pj,space:spOf(pj),notes:notes(t.notes),who:t.who||""}}).filter(t=>t.space&&(t.title||t.notes));
     S.updated=Date.now();showBanner("");
     try{localStorage.setItem("ade-demo-cache",JSON.stringify({spaces:S.spaces,boards:S.boards,projects:S.projects,tasks:S.tasks,done:S.done,updated:S.updated}))}catch{}
     setSync("ok","Demo data · "+new Date(S.updated).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}));
@@ -429,7 +457,7 @@ async function load(){
 /* ---------- render ---------- */
 const curSpace=()=>S.sel>0?S.boards[S.sel-1]:null;
 function visible(){const sp=curSpace(),q=S.q.toLowerCase();
-  return S.tasks.filter(t=>(!sp||t.space===sp.id)&&(!q||(t.title+" "+t.notes).toLowerCase().includes(q))&&(!S.stat||statMatch(t,S.stat)))}
+  return S.tasks.filter(t=>(!sp||t.space===sp.id)&&(!q||(t.title+" "+t.notes).toLowerCase().includes(q))&&(!S.stat||statMatch(t,S.stat))&&(!S.who||t.who===S.who))}
 function statMatch(t,k){return k==="today"?(t.pri==="TODAY"||t.date===TODAY):k==="week"?(t.pri==="THIS WEEK"||(t.date&&t.date>TODAY&&t.date<=weekEnd)):k==="late"?(t.date&&t.date<TODAY):k==="prog"?t.status==="In progress":true}
 function counts(list){return{open:list.length,today:list.filter(t=>statMatch(t,"today")).length,week:list.filter(t=>statMatch(t,"week")).length,late:list.filter(t=>statMatch(t,"late")).length,prog:list.filter(t=>statMatch(t,"prog")).length}}
 
@@ -453,13 +481,13 @@ function defaultProj(){const sp=curSpace();const ps=S.projects.filter(p=>!sp||p.
 function renderQA(){const keep=$("qaProj").value;const sp=curSpace();$("qaProj").innerHTML=projOptions(null,sp&&sp.id);
   const d=S.projects.some(p=>p.id===keep&&(!sp||p.space===sp.id))?keep:defaultProj();if(d)$("qaProj").value=d}
 function card(t){const p=S.projects.find(x=>x.id===t.proj),b=S.boards.find(x=>x.id===t.space);
-  const late=t.date&&t.date<TODAY,td=t.date===TODAY,pc=(PRI.find(x=>x[0]===t.pri)||[])[1];
-  return`<article class="tk" draggable="true" data-id="${t.id}" tabindex="0" style="border-left:3px solid ${colorOf(t.space)}"><button class="ck" data-done="${t.id}" aria-label="Mark done"></button><h4>${esc(t.title||"(untitled)")}</h4><span class="proj">${S.sel===0&&b?esc(b.name)+" · ":""}${esc(p?p.name:"")}</span>
-  <div class="meta">${t.pri?`<span class="pill" style="color:${pc};background:${pc}22">${esc(t.pri)}</span>`:""}${t.date?`<span class="pill${late?" late":td?" td":""}">${late?"Overdue · ":""}${fmtDay(t.date)}</span>`:""}${S.view!=="board"&&t.status?`<span class="pill">${esc(t.status)}</span>`:""}</div>${t.notes?`<div class="note">${esc(t.notes)}</div>`:""}</article>`}
+  const late=t.date&&t.date<TODAY,td=t.date===TODAY,pc=(PRI.find(x=>x[0]===t.pri)||[])[1],sc=(STATUS.find(x=>x[0]===t.status)||[0,"#b9a9c0"])[1];
+  return`<article class="tk" draggable="true" data-id="${t.id}" tabindex="0" style="border-left:3px solid ${colorOf(t.space)}"><button class="ck" data-done="${t.id}" aria-label="Mark done"></button>${(()=>{const w=whoInfo(t.who,t.space);return w?`<span class="who" style="background:${w.c}" title="Assigned to ${esc(w.name)} (${esc(w.role)})">${esc(w.init)}</span>`:""})()}<h4>${esc(t.title||"(untitled)")}</h4><span class="proj">${S.sel===0&&b?esc(b.name)+" · ":""}${esc(p?p.name:"")}</span>
+  <div class="meta">${t.pri?`<span class="pill" style="color:${pc};background:${pc}22">${esc(t.pri)}</span>`:""}${t.status?`<span class="pill" style="color:${sc};background:${sc}22">${esc(t.status)}</span>`:""}${t.date?`<span class="pill${late?" late":td?" td":""}">${late?"Overdue · "+fmtDay(t.date):td?"Due today":"Due "+fmtDay(t.date)}</span>`:""}</div>${t.notes?`<div class="note">${esc(t.notes)}</div>`:""}</article>`}
 const sortT=(a,b)=>(a.date||"9")<(b.date||"9")?-1:(a.date||"9")>(b.date||"9")?1:a.title.localeCompare(b.title);
 function viewClients(list){const sp=curSpace(),bs=sp?[sp]:S.boards;
   return`<div class="grp">${bs.map(b=>{const tl=list.filter(t=>t.space===b.id),ps=S.projects.filter(p=>p.space===b.id);
-    return`<section class="cl" style="--cc:${colorOf(b.id)}"><div class="clh"><h3>${esc(b.name)}</h3><span>${tl.length} open · ${ps.length} project${ps.length===1?"":"s"}</span></div><div class="pjs">${ps.map(p=>{const pt=tl.filter(t=>t.proj===p.id).sort(sortT),dn=S.done.filter(d=>d.proj===p.id).length,all=S.tasks.filter(t=>t.proj===p.id).length+dn,pc=all?Math.round(dn/all*100):0;
+    return`<section class="cl" style="--cc:${colorOf(b.id)}"><div class="clh"><h3>${esc(b.name)}</h3><span>${tl.length} open · ${ps.length} project${ps.length===1?"":"s"}</span><button class="btn" data-newproj="${b.id}" style="min-height:40px;padding:6px 14px">+ Project</button></div><div class="pjs">${ps.map(p=>{const pt=tl.filter(t=>t.proj===p.id).sort(sortT),dn=S.done.filter(d=>d.proj===p.id).length,all=S.tasks.filter(t=>t.proj===p.id).length+dn,pc=all?Math.round(dn/all*100):0;
       if(S.q&&!pt.length)return"";
       return`<div class="pj"><header><b>${esc(p.name)}</b><small>${dn} of ${all} done</small></header><div class="prog" title="${pc}% done"><i style="width:${pc}%"></i></div>${pt.length?pt.map(card).join(""):`<div class="empty">All clear in this project.</div>`}</div>`}).join("")||`<div class="empty">No projects yet. Add one in Notion and it shows up here.</div>`}</div></section>`}).join("")}</div>`}
 function viewCal(list){const m=S.calM||new Date(new Date().getFullYear(),new Date().getMonth(),1);S.calM=m;
@@ -491,6 +519,7 @@ function viewIns(list){const sp=curSpace(),open=list,dn=S.done.filter(d=>!sp||d.
   <div class="ib wide"><h3>${busiest.v?`Your busiest day ahead is ${fmtDay(busiest.k)}${busiest.k!==TODAY?", "+busiest.d.toLocaleDateString(undefined,{weekday:"long"}):""}, with ${busiest.v} task${busiest.v===1?"":"s"}`:"No dated tasks in the next two weeks"}</h3><p>Tasks with a date, for the next 14 days. Weekends are lighter bars.</p>
    <div class="vb">${d14.map(x=>`<div class="${[0,6].includes(x.d.getDay())?"w":""}" title="${fmtDay(x.k)}: ${x.v}"><b style="color:var(--ink);font-size:12px">${x.v||""}</b><i style="height:${x.v/maxD*100}%"></i><span>${x.d.toLocaleDateString(undefined,{weekday:"narrow"})}<br>${x.d.getDate()}</span></div>`).join("")}</div></div>
   <div class="ib"><h3>Project progress</h3><p>Done versus open, busiest projects first.</p>${pj.map(x=>hb(x.n,x.pc,100,x.c,x.pc+"%")).join("")||`<div class="empty">No project tasks yet.</div>`}</div>
+  ${(()=>{const cnt=TEAM.map(m=>({m,v:open.filter(t=>t.who===m.id).length})),mx=Math.max(1,...cnt.map(x=>x.v)),top=cnt.slice().sort((a,b)=>b.v-a.v)[0];return`<div class="ib"><h3>${top&&top.v?`${esc(top.m.name)} carries the most open tasks (${top.v})`:"Who's doing what"}</h3><p>Open tasks by person. "Client" means tasks waiting on the client.</p>${cnt.map(x=>hb(x.m.name+" · "+x.m.role,x.v,mx,x.m.c)).join("")}</div>`})()}
   <div class="ib"><h3>Worth a quick look</h3><p>Small gaps that tend to slow work down.</p>
    <div class="flag"><b>${late}</b><span>past their date. Reschedule or finish them.</span></div>
    <div class="flag"><b>${noDate}</b><span>have no date and no priority, so they're easy to forget.</span></div>
@@ -537,7 +566,10 @@ function greet(){const h=new Date().getHours(),sp=curSpace();
   $("hello").innerHTML=`${h<12?"Good morning":h<18?"Good afternoon":"Good evening"}. Here's <em>${sp?esc(sp.name):"your edge"}</em>`;
   const c=counts(S.tasks.filter(t=>!sp||t.space===sp.id));
   $("sub").textContent=c.late?`${c.late} task${c.late>1?"s are":" is"} past due. Clear those first, then the rest feels lighter.`:c.today?`You have ${c.today} for today. Pick one, finish it, then the next. You've got this.`:"Nothing urgent waiting. A good moment to plan ahead."}
-function render(){if(S.sel>S.boards.length)S.sel=0;renderRing();renderStats();renderQA();renderView();greet()}
+function fillWho(){const el=$("qaWho"),keep=el.value;el.innerHTML=`<option value="">Assign to</option>`+TEAM.map(m=>`<option value="${m.id}">${esc(m.name)}${m.id==="client"?" (review)":""}</option>`).join("");if(TEAM.some(m=>m.id===keep))el.value=keep}
+function renderPeople(){fillWho();const sp=curSpace(),base=S.tasks.filter(t=>!sp||t.space===sp.id);
+  $("people").innerHTML=`<span>Assigned to</span><button class="pp${!S.who?" on":""}" data-who="" style="padding-left:12px">Everyone <small>${base.length}</small></button>`+TEAM.map(m=>{const w=whoInfo(m.id,sp&&sp.id)||m,n=base.filter(t=>t.who===m.id).length;return`<button class="pp${S.who===m.id?" on":""}" data-who="${m.id}"><span class="av2" style="background:${m.c}">${esc((sp?w.name:m.name)[0])}</span>${esc(sp?w.name:m.name)} <small>${n}</small></button>`}).join("")+`<button class="pp" id="addMember" style="padding-left:12px;border-style:dashed;color:var(--gold2)">+ Add member</button>`}
+function render(){renderPeople();if(S.sel>S.boards.length)S.sel=0;renderRing();renderStats();renderQA();renderView();greet()}
 
 /* ---------- toast ---------- */
 let toastT;function toast(msg,undo){$("toastTxt").textContent=msg;$("toastBtn").hidden=!undo;$("toastBtn").onclick=()=>{$("toast").hidden=true;undo&&undo()};$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,6000)}
@@ -553,9 +585,9 @@ async function markDone(t){const i=S.tasks.indexOf(t);S.tasks.splice(i,1);const 
   catch(e){writeFail(e,()=>{S.tasks.splice(i,0,t);S.done.splice(S.done.indexOf(dd),1)})}}
 async function addTask(ev){ev.preventDefault();const title=$("qaTitle").value.trim();if(!title)return $("qaTitle").focus();
   const pj=$("qaProj").value;if(!pj)return toast("Pick a project first.");
-  const p=S.projects.find(x=>x.id===pj),pri=$("qaPri").value,date=$("qaDate").value;
-  const tmp={id:"tmp"+Date.now(),title,status:"To-Do",pri,date,proj:pj,space:p.space,notes:""};S.tasks.push(tmp);$("qaTitle").value="";render();$("qaTitle").focus();
-  try{const r=await api("create",{task:{title,proj:pj,pri,date}});if(r&&r.id)tmp.id=r.id;else setTimeout(load,800);toast("Added to "+p.name+".")}
+  const p=S.projects.find(x=>x.id===pj),pri=$("qaPri").value,date=$("qaDate").value,who=$("qaWho").value;
+  const tmp={id:"tmp"+Date.now(),title,status:"To-Do",pri,date,proj:pj,space:p.space,notes:"",who};S.tasks.push(tmp);$("qaTitle").value="";render();$("qaTitle").focus();
+  try{const r=await api("create",{task:{title,proj:pj,pri,date,who}});if(r&&r.id)tmp.id=r.id;else setTimeout(load,800);toast("Added to "+p.name+".")}
   catch(e){const amb=e&&e.code==="upstream_error";if(!amb)S.tasks.splice(S.tasks.indexOf(tmp),1);writeFail(e)}}
 
 /* drawer */
@@ -563,9 +595,27 @@ let cur=null;
 function openTask(id){const t=S.tasks.find(x=>x.id===id);if(!t||id.startsWith("tmp"))return;cur=t;
   $("fTitle").value=t.title;$("fStatus").innerHTML=["",...STATUS.map(s=>s[0])].map(v=>`<option value="${esc(v)}">${esc(v||"No status")}</option>`).join("");$("fStatus").value=t.status;
   $("fPri").innerHTML=["",...PRI.map(s=>s[0])].map(v=>`<option value="${esc(v)}">${esc(v||"No priority")}</option>`).join("");$("fPri").value=t.pri;
-  $("fDate").value=t.date;$("fProj").innerHTML=projOptions(t.proj);$("fProj").value=t.proj;$("fNotes").value=t.notes;$("fLink").href=urlOf(t.id);
+  $("fDate").value=t.date;$("fProj").innerHTML=projOptions(t.proj);$("fProj").value=t.proj;$("fNotes").value=t.notes;$("fWho").innerHTML=`<option value="">Not assigned</option>`+TEAM.map(m=>{const w=whoInfo(m.id,t.space);return`<option value="${m.id}">${esc(w.name)} · ${esc(w.role)}</option>`}).join("");$("fWho").value=t.who||"";$("fLink").href=urlOf(t.id);
   $("scrim").hidden=$("drawer").hidden=false;$("fTitle").focus()}
-function closeAll(){$("scrim").hidden=$("drawer").hidden=$("modal").hidden=true;cur=null}
+function closeAll(){$("scrim").hidden=$("drawer").hidden=$("modal").hidden=$("pmodal").hidden=$("tmodal").hidden=true;cur=null}
+function renderTeamList(){$("tList").innerHTML=TEAM.map(m=>{const n=S.tasks.filter(t=>t.who===m.id).length,fixed=m.id==="anggie"||m.id==="client";return`<div style="display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card2)"><span class="av2" style="background:${m.c}">${esc(m.name[0].toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(m.name)}</b> <small style="color:var(--muted)">· ${esc(m.role)} · ${n} open</small></div>${fixed?`<small style="color:var(--muted)">always here</small>`:`<button class="x" style="width:36px;height:36px;margin:0;font-size:16px" data-rm="${m.id}" aria-label="Remove ${esc(m.name)}">×</button>`}</div>`}).join("")}
+function openTeam(){getStore();renderTeamList();$("tName").value="";$("tRole").value="";$("scrim").hidden=$("tmodal").hidden=false;$("tName").focus()}
+function addMember(){const name=$("tName").value.trim(),role=$("tRole").value.trim()||"Team member";if(!name)return $("tName").focus();
+  if(TEAM.some(m=>m.name.toLowerCase()===name.toLowerCase()))return toast(name+" is already on your team.");
+  const s=getStore(),used=TEAM.map(m=>m.c),c=TEAM_COLORS.find(x=>!used.includes(x))||TEAM_COLORS[TEAM.length%TEAM_COLORS.length];
+  s.team.push({id:"m"+rid().slice(0,10),name:name.slice(0,40),role:role.slice(0,40),c});saveStore();TEAM=s.team;
+  $("tName").value="";$("tRole").value="";renderTeamList();renderPeople();toast(`Welcome, ${name}! You can now assign tasks to them.`)}
+function removeMember(id){const s=getStore(),m=s.team.find(x=>x.id===id);if(!m)return;s.team=s.team.filter(x=>x.id!==id);s.tasks.forEach(t=>{if(t.who===id)t.who=""});S.tasks.forEach(t=>{if(t.who===id)t.who=""});saveStore();TEAM=s.team;if(S.who===id)S.who="";
+  renderTeamList();renderPeople();renderView();toast(m.name+" was removed. Their tasks are now unassigned.")}
+function openProj(sid){if(!S.boards.length)return toast("Add a client first.");$("pClient").innerHTML=S.boards.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("");const sp=sid||(curSpace()||{}).id;if(sp)$("pClient").value=sp;$("pName").value="";$("scrim").hidden=$("pmodal").hidden=false;$("pName").focus()}
+async function addProject(){const name=$("pName").value.trim(),sid=$("pClient").value;if(!name)return $("pName").focus();
+  if(S.projects.some(p=>p.space===sid&&p.name.toLowerCase()===name.toLowerCase()))return toast("That client already has a project with this name.");
+  $("pCreate").disabled=true;$("pCreate").textContent="Creating…";
+  try{const r=await api("addProject",{space:sid,name});const id=r&&r.id;closeAll();
+    if(id){S.projects.push({id,name,status:"Active",space:sid});render();$("qaProj").value=id}else{await load()}
+    toast(`"${name}" is ready. Add its first task in the bar above.`);$("qaTitle").focus()}
+  catch(e){toast(errText(e))}
+  finally{$("pCreate").disabled=false;$("pCreate").textContent="Create project"}}
 function saveTask(){const t=cur;if(!t)return;const ch={};
   const title=$("fTitle").value.trim(),st=$("fStatus").value,pri=$("fPri").value,date=$("fDate").value,pj=$("fProj").value,nt=$("fNotes").value.trim();
   if(title&&title!==t.title)ch.title=title;
@@ -574,6 +624,7 @@ function saveTask(){const t=cur;if(!t)return;const ch={};
   if(date!==t.date)ch.date=date;
   if(pj&&pj!==t.proj)ch.proj=pj;
   if(nt!==t.notes)ch.notes=nt;
+  const wv=$("fWho").value;if(wv!==(t.who||""))ch.who=wv;
   closeAll();if(!Object.keys(ch).length)return;if(ch.status==="Done"){delete ch.status;if(Object.keys(ch).length)patch(t,ch,{...ch});return markDone(t)}
   const local={...ch};if(ch.proj)local.space=(S.projects.find(p=>p.id===ch.proj)||{}).space;if("date" in ch)local.dt="";patch(t,local,ch,"Saved.")}
 
@@ -591,7 +642,7 @@ async function addClient(){const name=$("newClient").value.trim();if(!name)retur
   finally{$("addClient").disabled=false;$("addClient").textContent="Add new client"}}
 
 /* ---------- events ---------- */
-function pick(i){const n=S.boards.length+2;if(i===n-1){renderChips();$("scrim").hidden=$("modal").hidden=false;return}S.sel=i;S.stat="";spin();renderStats();renderQA();renderView();greet()}
+function pick(i){const n=S.boards.length+2;if(i===n-1){renderChips();$("scrim").hidden=$("modal").hidden=false;return}S.sel=i;S.stat="";spin();renderPeople();renderStats();renderQA();renderView();greet()}
 $("ring").addEventListener("click",e=>{const c=e.target.closest(".cc");if(c)pick(+c.dataset.i)});
 $("prev").onclick=()=>{const n=S.boards.length+1;pick((S.sel-1+n)%n)};
 $("next").onclick=()=>{const n=S.boards.length+1;pick((S.sel+1)%n)};
@@ -626,6 +677,13 @@ $("fSave").onclick=saveTask;
 $("fDone").onclick=()=>{const t=cur;closeAll();if(t)markDone(t)};
 $("spaceChips").addEventListener("click",e=>{const b=e.target.closest("[data-sp]");if(b)toggleBoard(b.dataset.sp)});
 $("addClient").onclick=addClient;
+$("tClose").onclick=closeAll;$("tAdd").onclick=addMember;
+$("tRole").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addMember()}});$("tName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("tRole").focus()}});
+$("tList").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b)removeMember(b.dataset.rm)});
+$("people").addEventListener("click",e=>{if(e.target.closest("#addMember")){openTeam();return}const b=e.target.closest("[data-who]");if(!b)return;S.who=b.dataset.who;renderPeople();renderView()});
+$("newProj").onclick=()=>openProj();$("pClose").onclick=closeAll;$("pCreate").onclick=addProject;
+$("pName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addProject()}});
+$("view").addEventListener("click",e=>{const b=e.target.closest("[data-newproj]");if(b){e.stopPropagation();openProj(b.dataset.newproj)}},true);
 $("newClient").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addClient()}});
 $("refresh").onclick=load;$("bannerBtn").onclick=load;
 let rz,wasSmall=innerWidth<=700;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{renderRing();if((innerWidth<=700)!==wasSmall){wasSmall=!wasSmall;if(S.view==="cal")renderView()}},150)});
@@ -634,7 +692,7 @@ setInterval(()=>{if(!document.hidden)load()},180000);
 
 render();
 if(S.updated)setSync("","Last sync "+new Date(S.updated).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}));
-$("reset").onclick=()=>{try{["ade-demo-store","ade-demo-boards","ade-demo-cache"].forEach(k=>localStorage.removeItem(k))}catch{}store=null;boardIds=null;S.sel=0;S.calM=null;S.calDay="";load().then(()=>toast("Demo reset. Everything is back to the start."))};
+$("reset").onclick=()=>{try{["ade-demo-store","ade-demo-boards","ade-demo-cache"].forEach(k=>localStorage.removeItem(k))}catch{}store=null;TEAM=DEFAULT_TEAM.map(m=>({...m}));boardIds=null;S.sel=0;S.calM=null;S.calDay="";load().then(()=>toast("Demo reset. Everything is back to the start."))};
 $("view").addEventListener("submit",e=>{if(e.target.id!=="sendForm")return;e.preventDefault();const v=$("msgIn").value.trim();if(v)sendMsg(v)});
 $("view").addEventListener("click",e=>{const t=e.target.closest("[data-th]");if(t){msgSel=t.dataset.th;renderView();return}
   const c=e.target.closest("[data-copy]");if(c){const txt=reportText(c.dataset.copy);navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>toast("Report copied. Paste it into an email or chat."),()=>toast("Couldn't copy here, but you can select the text."))}},true);
