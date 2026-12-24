@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coaching Portal Demo | Anggie's Digital Edge</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FBF6EF;--bg2:#F3EADF;--card:#ffffff;--card2:#FFFCF8;--gold:#D9502F;--gold2:#E8603C;--pink:#1C7C7D;--mag:#0F5257;--blue:#3B82C4;--ink:#1E2B2F;--muted:#5C6A6D;--line:rgba(15,82,87,.16);--green:#1F8F62;--red:#C2410C;--shadow:0 1px 2px rgba(15,82,87,.06),0 10px 24px rgba(15,82,87,.10)}
+*{box-sizing:border-box;min-width:0}
+html{background:#FBF6EF}
+body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 420px) fixed;color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.btn{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 16px;min-height:44px;font-weight:700}
+.btn.gold{background:linear-gradient(180deg,#FF8A66,var(--gold));color:#fff;border:0;box-shadow:0 3px 0 #9c3418}
+.btn.gold:active{transform:translateY(2px);box-shadow:0 1px 0 #9c3418}
+.btn.pink{background:linear-gradient(135deg,var(--mag),var(--pink));border:0;color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.muted{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 3D login -->
+<style>
+.login{position:fixed;inset:0;z-index:60;overflow:hidden;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse 70% 60% at 50% 40%,#FFE6DA,#FBF6EF 75%);transition:opacity .6s,visibility .6s}
+.login.out{opacity:0;visibility:hidden}
+.ghost{color:rgba(15,82,87,.06)!important;position:absolute;top:16%;left:0;right:0;text-align:center;font:800 clamp(60px,11vw,150px)/1 "Fraunces",Georgia,serif;color:rgba(232,96,60,.07);filter:blur(3px);white-space:nowrap;pointer-events:none}
+.lfloor{position:absolute;left:-30%;right:-30%;bottom:-60px;height:320px;background-image:linear-gradient(rgba(15,82,87,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(15,82,87,.2) 1px,transparent 1px);background-size:56px 56px;transform:perspective(500px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(transparent,#000 60%);mask-image:linear-gradient(transparent,#000 60%)}
+.orbit{position:absolute;inset:0;pointer-events:none}
+.opath{position:absolute;left:50%;top:50%;border:2px dashed rgba(15,82,87,.22);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 40px rgba(232,96,60,.12) inset}
+.fc{position:absolute;left:50%;top:50%;margin:0;width:230px;will-change:transform,opacity,filter;pointer-events:auto;padding:14px 16px;border-radius:16px;background:linear-gradient(160deg,rgba(15,82,87,.08),transparent 50%),#ffffff;border:1.5px solid rgba(15,82,87,.45);box-shadow:0 24px 50px rgba(15,82,87,0.21)}
+.fc h4{font:800 17px "Fraunces",Georgia,serif;color:var(--gold2);margin:0 0 8px}
+.fc small{color:var(--muted);font-size:12px}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.fc .ring{width:72px;height:72px;border-radius:50%;background:conic-gradient(var(--gold2) 0 42%,rgba(15,82,87,.1) 0);display:grid;place-items:center;margin:2px 0 6px}
+.fc .ring b{width:56px;height:56px;border-radius:50%;background:#ffffff;display:grid;place-items:center;font:900 18px "DM Sans"}
+.fc .bub{border-radius:12px;padding:8px 10px;font-size:13px;margin-bottom:6px;background:#E6F2EF}.fc .bub.me{background:linear-gradient(135deg,#0F5257,#1C7C7D);color:#fff;margin-left:20px}
+.fc .row{display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0}.fc .row i{width:14px;height:14px;border-radius:4px;border:2px solid var(--gold);flex:none}.fc .row i.d{background:var(--gold2)}
+.fc .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--gold2);background:rgba(15,82,87,.2);border-radius:999px;padding:2px 8px;margin-bottom:6px}
+.lcard{position:relative;z-index:20;width:min(420px,100%);padding:30px 28px;border-radius:26px;text-align:center;background:rgba(255,253,250,.96);border:1.5px solid rgba(15,82,87,.6);box-shadow:0 40px 80px rgba(15,82,87,0.24),0 0 60px rgba(28,124,125,.25);backdrop-filter:blur(6px)}
+.lcard img{width:64px}
+.pill{display:inline-block;margin:10px 0 6px;border:1.5px solid var(--pink);border-radius:999px;padding:4px 14px;font-weight:700;letter-spacing:.04em;font-size:14px}
+.lcard h1{font-size:32px;color:var(--gold2);margin:6px 0 10px}
+.lcard p{margin:0 0 16px;color:#4A5A5E;font-size:16px}
+.creds{display:block;width:100%;border:1.5px dashed rgba(15,82,87,.6);background:rgba(15,82,87,.08);border-radius:14px;padding:12px;font-size:15px;margin-bottom:16px}
+.creds small{display:block;color:var(--gold2);margin-top:4px;font-size:13px}
+.lcard label{display:block;text-align:left;font-size:14px;color:var(--muted);margin:10px 0 4px}
+.lcard input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;min-height:48px;font-size:16px}
+.lgo{width:100%;margin-top:16px;border:0;border-radius:14px;min-height:52px;font:800 20px "Fraunces",Georgia,serif;background:linear-gradient(135deg,#0F5257,#1C7C7D);color:#fff;box-shadow:0 10px 24px rgba(15,82,87,.3)}
+.lerr{color:var(--red);font-size:14px;min-height:1.2em;margin-top:8px}
+@media(max-width:760px){.orbit{display:none}}
+</style>
+<div class="login" id="login">
+  <div class="ghost">level up</div><div class="lfloor"></div>
+  <div class="orbit" id="orbit" aria-hidden="true"><div class="opath" id="opath"></div>
+  <div class="fc"><h4>Your progress</h4><div class="ring"><b>42%</b></div><small>5 of 12 lessons done</small></div>
+  <div class="fc"><h4>Module 2</h4><div class="row"><i class="d"></i>The 3-post rhythm</div><div class="row"><i class="d"></i>Stories that start talks</div><div class="row"><i></i>Captions that convert</div></div>
+  <div class="fc"><span class="tag">Feedback</span><h4>Your one-line offer</h4><small>"So clear! Lead with the result, then the who."</small></div>
+  <div class="fc"><span class="tag">Next live call</span><h4>Captions clinic</h4><small>Thursday, 7:00 PM · bring 2 captions</small></div>
+  <div class="fc"><h4>Community</h4><div class="bub">How long should a caption be?</div><div class="bub me">Long enough to tell one story. Usually 80 to 150 words!</div></div>
+  <div class="fc"><h4>Resources</h4><div class="row"><i class="d"></i>Offer worksheet</div><div class="row"><i class="d"></i>Content calendar</div><div class="row"><i class="d"></i>Reply scripts</div></div>
+  </div>
+  <form class="lcard" id="lform" autocomplete="off">
+    <img src="logo.png" alt="Anggie's Digital Edge logo" width="64" height="58">
+    <div><span class="pill">DEMO COACHING PORTAL</span></div>
+    <h1>Welcome to your masterclass</h1>
+    <p>Lessons, live calls, homework and your community, all in one calm place. Log in with the demo details below and look around.</p>
+    <button type="button" class="creds" id="lfill">Demo login<br>Username: <b>demo</b> · Password: <b>edge2026</b><small>Tap here and I'll fill it in for you</small></button>
+    <label for="luser">Username</label><input id="luser" autocomplete="off">
+    <label for="lpass">Password</label><input id="lpass" type="password" autocomplete="off">
+    <button class="lgo" type="submit">Open my masterclass</button>
+    <div class="lerr" id="lerr" role="alert"></div>
+  </form>
+</div>
+
+
+<script>
+(function(){
+  var o=document.getElementById("orbit"),path=document.getElementById("opath"),cards=[].slice.call(o.querySelectorAll(".fc"));
+  var still=matchMedia("(prefers-reduced-motion: reduce)").matches,login=document.getElementById("login");
+  var t0=performance.now(),speed=2*Math.PI/48000,slow=1,target=1;
+  o.addEventListener("pointerover",function(){target=.15});o.addEventListener("pointerout",function(){target=1});
+  function frame(now){
+    if(login.classList.contains("out")){requestAnimationFrame(frame);return}
+    var W=innerWidth,H=innerHeight,Rx=Math.min(W*.40,600),Ry=Math.min(H*.30,250);
+    path.style.width=2*Rx+"px";path.style.height=2*Ry+"px";
+    slow+=(target-slow)*.05;
+    var base=still?0.6:(now-t0)*speed;t0+=(1-slow)*16*(still?0:1);
+    cards.forEach(function(c,i){
+      var a=base+i*2*Math.PI/cards.length,d=Math.sin(a),x=Math.cos(a)*Rx,y=d*Ry;
+      var k=(d+1)/2,sc=.7+.32*k;
+      c.style.transform="translate(-50%,-50%) translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,0) perspective(900px) rotateY("+(-Math.cos(a)*28).toFixed(1)+"deg) rotateX("+(8-8*k).toFixed(1)+"deg) scale("+sc.toFixed(3)+")";
+      c.style.opacity=(.45+.55*k).toFixed(2);
+      c.style.filter="blur("+((1-k)*2.2).toFixed(2)+"px)";
+      c.style.zIndex=Math.round(k*10);
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+
+<!-- top -->
+<style>
+.ribbon{background:linear-gradient(90deg,#0F5257,#1C7C7D);color:#fff;text-align:center;font-weight:700;font-size:14px;padding:8px 16px}
+.top{display:flex;align-items:center;gap:12px;padding:16px 0 8px;flex-wrap:wrap}
+.top img{width:52px;height:40px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(15,82,87,.35))}
+.brand b{display:block;font:700 19px "Fraunces",Georgia,serif}.brand span{font-size:13px;color:var(--muted)}
+.right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px}
+.seg button{border:0;background:none;border-radius:10px;padding:8px 14px;min-height:40px;font-weight:700;color:var(--muted)}
+.seg button.on{background:linear-gradient(135deg,var(--mag),var(--pink));color:#fff}
+.tabs{display:flex;overflow-x:auto;gap:4px;margin:10px 0 18px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs button{flex:none;border:0;background:none;border-radius:10px;padding:8px 16px;min-height:42px;font-weight:700;color:var(--muted)}
+.tabs button.on{background:linear-gradient(135deg,var(--mag),var(--pink));color:#fff}
+.tabs button .n{display:inline-block;margin-left:6px;min-width:20px;padding:0 6px;border-radius:999px;background:var(--gold2);color:#ffffff;font-size:12px}
+</style>
+<div class="ribbon">Demo coaching portal with a sample masterclass and students. Click around freely: your changes stay in your browser only.</div>
+<div class="wrap">
+  <header class="top">
+    <img src="mark.png" alt="" width="52" height="40">
+    <div class="brand"><b>The Confident Seller Masterclass</b><span>with Coach Mara · a demo by Anggie's Digital Edge</span></div>
+    <div class="right">
+      <div class="seg" id="mode" role="tablist" aria-label="Switch view"><button data-m="student" class="on">Student view</button><button data-m="coach">Coach view</button></div>
+      <button class="btn" id="reset">Reset demo</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+  <main id="view" aria-live="polite"></main>
+  <p class="muted" style="font-size:13px;padding:10px 0 40px">This is a demo with a made-up masterclass, coach and students. In a live version, students log in privately, videos and files open for real, and the coach manages everything from the coach view. Built by Anggie's Digital Edge.</p>
+</div>
+
+<!-- views -->
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{border-radius:20px;border:1px solid var(--line);background:var(--card2);padding:18px 20px;box-shadow:var(--shadow)}
+.panel h2{font-size:22px;margin-bottom:6px}.panel h3{font-size:18px;margin-bottom:6px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;padding:22px;border-radius:24px;background:linear-gradient(135deg,rgba(255,122,89,.16),rgba(28,124,125,.10)),var(--card);border:1px solid rgba(15,82,87,.45);margin-bottom:18px}
+.hero h1{font-size:clamp(24px,3.4vw,36px)}.hero h1 em{font-style:normal;color:var(--gold2)}
+.hero p{margin:6px 0 14px;color:#4A5A5E}
+.bigring{--p:0;width:150px;height:150px;border-radius:50%;background:conic-gradient(var(--gold2) calc(var(--p)*1%),rgba(15,82,87,.1) 0);display:grid;place-items:center;transform:perspective(500px) rotateY(-16deg) rotateX(8deg);box-shadow:0 24px 40px rgba(15,82,87,0.17),0 0 30px rgba(232,96,60,.25)}
+.bigring div{width:118px;height:118px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;text-align:center}
+.bigring b{font:900 34px/1 "DM Sans";color:var(--gold2)}.bigring small{display:block;font-size:12px;color:var(--muted)}
+@media(max-width:560px){.hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+.stack{perspective:1000px;display:grid;gap:10px;margin-top:4px}
+.mcard{display:flex;align-items:center;gap:14px;border-radius:16px;padding:12px 14px;background:linear-gradient(160deg,rgba(15,82,87,.07),transparent 50%),var(--card);border:1px solid rgba(15,82,87,.3);transform:rotateX(10deg);transform-origin:50% 100%;transition:transform .25s,box-shadow .25s;text-align:left;width:100%}
+.mcard:hover{transform:rotateX(0) translateY(-2px);box-shadow:0 16px 30px rgba(15,82,87,0.16)}
+.mnum{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font:900 18px "DM Sans";color:#ffffff;background:linear-gradient(180deg,var(--gold2),var(--gold));flex:none}
+.mcard .bar{height:8px;border-radius:8px;background:rgba(15,82,87,.1);overflow:hidden;margin-top:6px}.mcard .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.mcard b{display:block}.mcard small{color:var(--muted)}
+.list{display:grid;gap:10px}
+.item{display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:12px 14px;background:var(--bg);border:1px solid var(--line)}
+.item .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;font-weight:900}
+.item b{display:block}.item small{color:var(--muted);display:block}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;background:rgba(15,82,87,.08);color:var(--muted)}
+.chip.ok{background:rgba(95,227,168,.16);color:var(--green)}.chip.wait{background:rgba(232,96,60,.18);color:var(--gold2)}.chip.new{background:rgba(255,122,168,.18);color:var(--red)}.chip.lock{opacity:.7}
+.mod{margin-bottom:14px}
+.mod>header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.lesson{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:14px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);margin-bottom:8px;min-height:52px}
+.lesson:hover{border-color:var(--gold)}
+.tick{width:26px;height:26px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;flex:none;font-size:14px;font-weight:900}
+.tick.d{background:var(--gold2);color:#ffffff;border-color:var(--gold2)}
+.lesson.cur{border-color:var(--gold2);box-shadow:0 0 0 1px var(--gold2) inset}
+.player{aspect-ratio:16/9;border-radius:18px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#D8EEEA,#ffffff 70%);border:1px solid rgba(15,82,87,.4);position:relative;overflow:hidden;margin-bottom:14px}
+.player .play{width:84px;height:84px;border-radius:50%;background:linear-gradient(180deg,var(--gold2),var(--gold));display:grid;place-items:center;box-shadow:0 14px 30px rgba(15,82,87,0.17);transform:perspective(400px) rotateX(12deg)}
+.player .play::after{content:"";border-left:26px solid #ffffff;border-top:16px solid transparent;border-bottom:16px solid transparent;margin-left:6px}
+.player small{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:var(--muted)}
+.sess{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:14px;align-items:center;border-radius:16px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);margin-bottom:10px}
+.date{border-radius:14px;text-align:center;padding:8px 4px;background:linear-gradient(180deg,var(--card),#ffffff);border:1px solid rgba(15,82,87,.4);transform:perspective(300px) rotateY(-10deg)}
+.date b{display:block;font:900 28px/1 "DM Sans";color:var(--gold2)}.date small{font-size:12px;color:var(--muted);text-transform:uppercase}
+@media(max-width:560px){.sess{grid-template-columns:70px minmax(0,1fr)}.sess .btn{grid-column:1/-1}}
+textarea,.in{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px}
+textarea{min-height:110px;resize:vertical}
+.fb{border-left:3px solid var(--gold2);background:rgba(232,96,60,.08);border-radius:0 12px 12px 0;padding:10px 12px;margin-top:8px;font-size:15px}
+.post{border-radius:16px;padding:14px;background:var(--bg);border:1px solid var(--line);margin-bottom:12px}
+.post header{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#1E2B2F;flex:none}
+.reply{margin:8px 0 0 46px;border-radius:12px;padding:8px 12px;background:var(--card)}
+.reply.coach{background:linear-gradient(135deg,rgba(28,124,125,.14),rgba(15,82,87,.06));border-left:3px solid var(--pink)}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px;perspective:1000px}
+.rcard{border-radius:18px;padding:16px;background:linear-gradient(160deg,rgba(15,82,87,.07),transparent 50%),var(--card);border:1px solid rgba(15,82,87,.35);transition:transform .25s;text-align:left}
+.rcard:hover{transform:rotateY(-8deg) rotateX(4deg) translateZ(10px)}
+.rcard .ft{display:inline-block;font:900 13px "DM Sans";padding:4px 10px;border-radius:8px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--muted);font-weight:700;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.pbar{height:10px;border-radius:10px;background:rgba(15,82,87,.1);overflow:hidden;width:120px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpi{border-radius:16px;padding:12px 14px;background:var(--card2);border:1px solid var(--line);box-shadow:var(--shadow);transform:perspective(600px) rotateX(6deg)}
+.kpi b{display:block;font:900 30px/1.1 "DM Sans";color:var(--gold2)}.kpi span{font-size:13px;color:var(--muted)}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stu thead{display:none}.stu tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.stu td{border:0;padding:2px 0}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:12px 18px;box-shadow:0 12px 30px rgba(15,82,87,0.17);max-width:calc(100% - 24px)}
+.toast[hidden]{display:none}
+.scrim{position:fixed;inset:0;background:rgba(30,43,47,.35);backdrop-filter:blur(3px);z-index:20}
+.drawer{position:fixed;z-index:21;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg2);border-left:1px solid rgba(15,82,87,.4);padding:20px;overflow-y:auto;box-shadow:-20px 0 50px rgba(15,82,87,0.17)}
+.scrim[hidden],.drawer[hidden]{display:none}
+.x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card2);font-size:20px;flex:none}
+</style>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Details"></aside>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const TODAY=ymd(new Date());
+const dOff=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fmt=(s,o={month:"short",day:"numeric"})=>parse(s).toLocaleDateString(undefined,o);
+const daysTo=s=>Math.round((parse(s)-parse(TODAY))/864e5);
+const when=s=>{const n=daysTo(s);return n===0?"today":n===1?"tomorrow":n===-1?"yesterday":n>0?`in ${n} days`:`${-n} days ago`};
+const nextThu=(()=>{const d=new Date();let add=(4-d.getDay()+7)%7;if(add===0)add=7;return add})();
+const KEY="ade-coach-demo";
+let toastT;function toast(m){$("toast").textContent=m;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,4200)}
+
+function seed(){
+  const L=(id,m,title,min,summary)=>({id,m,title,min,summary});
+  const lessons=[
+    L("l1",1,"Who actually buys from you",12,"Map your best past buyers and find what they have in common."),
+    L("l2",1,"Your buyer's real problem",15,"Dig under the surface request to the problem they will pay to solve."),
+    L("l3",1,"Writing your one-line offer",18,"Turn the who, the problem and the result into one clear sentence."),
+    L("l4",2,"The 3-post weekly rhythm",14,"A simple weekly plan: one story, one proof, one invite."),
+    L("l5",2,"Stories that start conversations",16,"Use small real moments to make people reply."),
+    L("l6",2,"Captions that convert",20,"Hook, story, lesson, invite: a caption structure you can reuse."),
+    L("l7",3,"Replying without sounding salesy",13,"Warm reply scripts for comments and DMs."),
+    L("l8",3,"Handling \"how much?\"",17,"Share your price with confidence and a next step."),
+    L("l9",3,"Following up kindly",11,"Follow-up messages that feel like care, not chasing."),
+    L("l10",4,"Planning your mini launch",19,"A 7-day launch plan that fits a small audience."),
+    L("l11",4,"Launch day checklist",10,"Everything to post, send and check on the big day."),
+    L("l12",4,"After the launch",12,"Thank, follow up and plan your next offer.")];
+  const modules=[{n:1,title:"Find your buyer"},{n:2,title:"Content that sells"},{n:3,title:"Conversations to sales"},{n:4,title:"Launch week"}];
+  const live=[
+    {id:"s1",title:"Week 1 live: Offer hot seats",date:dOff(nextThu-14),time:"7:00 PM",note:"Replay ready"},
+    {id:"s2",title:"Week 2 live: Content planning together",date:dOff(nextThu-7),time:"7:00 PM",note:"Replay ready"},
+    {id:"s3",title:"Week 3 live: Captions clinic",date:dOff(nextThu),time:"7:00 PM",note:"Bring 2 captions you want feedback on"},
+    {id:"s4",title:"Week 4 live: Price talk role-play",date:dOff(nextThu+7),time:"7:00 PM",note:"Practice your \"how much?\" reply"},
+    {id:"s5",title:"Week 5 live: Launch plan review",date:dOff(nextThu+14),time:"7:00 PM",note:"Share your 7-day plan"}];
+  const homework=[
+    {id:"h1",m:1,title:"Write your one-line offer",due:dOff(-9),status:"Reviewed",answer:"I help home bakers sell out their weekend orders with 3 simple posts a week.",feedback:"So clear, Joy! Lead with the result, then the who. Try: \"Sell out your weekend bakes with 3 simple posts a week.\""},
+    {id:"h2",m:2,title:"Plan next week's 3 posts",due:dOff(-2),status:"Submitted",answer:"Mon: the story of my first sold-out Saturday. Wed: a customer review. Fri: open orders for next weekend.",feedback:""},
+    {id:"h3",m:3,title:"Practice your reply scripts",due:dOff(5),status:"Not started",answer:"",feedback:""},
+    {id:"h4",m:4,title:"Your 7-day launch plan",due:dOff(19),status:"Not started",answer:"",feedback:""}];
+  const posts=[
+    {id:"p1",who:"Carla",c:"#6db4ff",when:dOff(-1),text:"How long should a caption be? Mine keep getting so long.",replies:[{who:"Coach Mara",coach:true,text:"Long enough to tell one story. Usually 80 to 150 words. Cut anything that isn't the hook, the story or the invite!"}]},
+    {id:"p2",who:"Ben",c:"#5fe3a8",when:dOff(-2),text:"Small win: used the \"how much?\" script and booked my first client this week!",replies:[{who:"Coach Mara",coach:true,text:"Ben!! This is huge. Proud of you."},{who:"Joy",text:"Congrats Ben, that's amazing!"}]},
+    {id:"p3",who:"Ana",c:"#ffa35c",when:dOff(-4),text:"Is it ok to post the same story on Facebook and Instagram?",replies:[{who:"Coach Mara",coach:true,text:"Yes! Just change the first line to fit each place. Same story, fresh hook."}]}];
+  const announce=[{when:dOff(-1),text:"Week 3 replay notes are up in Resources. See you Thursday for the captions clinic!"},{when:dOff(-6),text:"Welcome to Module 2! Start with the 3-post rhythm lesson, it's the backbone of everything after."}];
+  const S=(name,c,p,last,hw,att)=>({name,c,p,last,hw,att});
+  const students=[S("Ana Cruz","#ffa35c",75,0,"Submitted",2),S("Ben Lim","#5fe3a8",83,0,"Reviewed",2),S("Carla Diaz","#6db4ff",58,-1,"Submitted",2),S("Dina Park","#a77bff",33,-6,"Not started",1),S("Eli Santos","#4fd1c5",50,-2,"Submitted",2),S("Faye Gomez","#f78fb3",17,-9,"Not started",0),S("Gio Reyes","#9bd36b",67,-1,"Reviewed",2)];
+  return{v:1,seeded:TODAY,done:["l1","l2","l3","l4","l5"],cur:"l6",lessons,modules,live,homework,posts,announce,students,rsvp:[]}}
+let D=null;
+function load(){try{D=JSON.parse(localStorage.getItem(KEY)||"null")}catch{}
+  const old=D&&(parse(TODAY)-parse(D.seeded))/864e5>6;if(!D||D.v!==1||old){D=seed();save()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}}
+load();
+
+let mode="student",tab="home";
+const STUDENT_TABS=[["home","Home"],["lessons","Lessons"],["live","Live sessions"],["homework","Homework"],["community","Community"],["resources","Resources"]];
+const COACH_TABS=[["students","Students"],["review","Homework to review"],["announce","Announcements"]];
+const pct=()=>Math.round(D.done.length/D.lessons.length*100);
+const lessonById=id=>D.lessons.find(l=>l.id===id);
+const nextLesson=()=>D.lessons.find(l=>!D.done.includes(l.id));
+const upcoming=()=>D.live.filter(s=>daysTo(s.date)>=0).sort((a,b)=>a.date<b.date?-1:1);
+const toReview=()=>D.homework.filter(h=>h.status==="Submitted");
+
+function renderTabs(){const t=mode==="student"?STUDENT_TABS:COACH_TABS,n=toReview().length;
+  $("tabs").innerHTML=t.map(([k,l])=>`<button data-t="${k}" class="${k===tab?"on":""}">${l}${k==="review"&&n?`<span class="n">${n}</span>`:""}</button>`).join("");
+  document.querySelectorAll("#mode button").forEach(b=>b.classList.toggle("on",b.dataset.m===mode))}
+
+/* ---------- student ---------- */
+function vHome(){const p=pct(),nl=nextLesson(),ns=upcoming()[0],fb=D.homework.filter(h=>h.status==="Reviewed").slice(-1)[0],due=D.homework.filter(h=>h.status==="Not started").sort((a,b)=>a.due<b.due?-1:1)[0];
+  const h=new Date().getHours();
+  return`<section class="hero"><div class="bigring" style="--p:${p}"><div><span><b>${p}%</b><small>${D.done.length} of ${D.lessons.length} lessons</small></span></div></div>
+   <div><h1>${h<12?"Good morning":h<18?"Good afternoon":"Good evening"}, Joy. <em>${p>=100?"You did it!":"Keep going!"}</em></h1>
+   <p>${nl?`Next up: <b>${esc(nl.title)}</b> (${nl.min} min). One small lesson today keeps your momentum.`:"You've finished every lesson. Time to launch!"}</p>
+   ${nl?`<button class="btn gold" data-open="${nl.id}">Continue lesson</button>`:""}</div></section>
+  <div class="grid2"><div class="panel"><h2>Your modules</h2><p class="muted" style="margin:0 0 10px">Tap a module to see its lessons.</p><div class="stack">${D.modules.map(m=>{const ls=D.lessons.filter(l=>l.m===m.n),d=ls.filter(l=>D.done.includes(l.id)).length;return`<button class="mcard" data-mod="${m.n}"><span class="mnum">${m.n}</span><span style="flex:1"><b>${esc(m.title)}</b><small>${d} of ${ls.length} lessons done</small><div class="bar"><i style="width:${d/ls.length*100}%"></i></div></span></button>`}).join("")}</div></div>
+  <div class="list">
+   ${ns?`<div class="panel"><span class="chip wait">Next live call · ${when(ns.date)}</span><h3 style="margin-top:8px">${esc(ns.title)}</h3><p class="muted" style="margin:0 0 10px">${fmt(ns.date,{weekday:"long",month:"short",day:"numeric"})} at ${esc(ns.time)}. ${esc(ns.note)}.</p><button class="btn pink" data-rsvp="${ns.id}">${D.rsvp.includes(ns.id)?"✓ You're going":"I'll be there"}</button></div>`:""}
+   ${due?`<div class="panel"><span class="chip new">Homework due ${when(due.due)}</span><h3 style="margin-top:8px">${esc(due.title)}</h3><button class="btn" data-hw="${due.id}" style="margin-top:6px">Start homework</button></div>`:""}
+   ${fb?`<div class="panel"><span class="chip ok">New feedback from Coach Mara</span><h3 style="margin-top:8px">${esc(fb.title)}</h3><div class="fb">${esc(fb.feedback)}</div></div>`:""}
+   <div class="panel"><h3>Announcements</h3>${D.announce.slice(0,3).map(a=>`<div class="item" style="margin-top:8px"><div class="ic" style="background:var(--gold2);color:#ffffff">M</div><div><b>Coach Mara</b><small>${fmt(a.when)}</small><div style="margin-top:4px">${esc(a.text)}</div></div></div>`).join("")}</div>
+  </div></div>`}
+function vLessons(focus){return D.modules.map(m=>{const ls=D.lessons.filter(l=>l.m===m.n),d=ls.filter(l=>D.done.includes(l.id)).length;
+  return`<section class="panel mod" id="mod${m.n}"><header><span class="mnum">${m.n}</span><div><h2 style="font-size:20px">${esc(m.title)}</h2><small class="muted">${d} of ${ls.length} done</small></div></header>
+  ${ls.map(l=>{const dn=D.done.includes(l.id),nx=nextLesson();return`<button class="lesson${nx&&nx.id===l.id?" cur":""}" data-open="${l.id}"><span class="tick${dn?" d":""}">${dn?"✓":""}</span><span style="flex:1"><b>${esc(l.title)}</b><small class="muted" style="display:block">${l.min} min · ${esc(l.summary)}</small></span>${nx&&nx.id===l.id?`<span class="chip wait">Up next</span>`:""}</button>`}).join("")}</section>`}).join("")}
+function vLive(){const up=upcoming(),past=D.live.filter(s=>daysTo(s.date)<0).sort((a,b)=>a.date<b.date?1:-1);
+  const row=(s,p)=>`<div class="sess"><div class="date"><small>${fmt(s.date,{month:"short"})}</small><b>${parse(s.date).getDate()}</b><small>${fmt(s.date,{weekday:"short"})}</small></div><div><b>${esc(s.title)}</b><small class="muted" style="display:block">${p?"Replay ready to watch":`${esc(s.time)} · ${when(s.date)} · ${esc(s.note)}`}</small></div>${p?`<button class="btn" data-replay="${s.id}">Watch replay</button>`:`<button class="btn ${D.rsvp.includes(s.id)?"":"pink"}" data-rsvp="${s.id}">${D.rsvp.includes(s.id)?"✓ Going":"I'll be there"}</button>`}</div>`;
+  return`<div class="grid2"><div class="panel"><h2>Coming up</h2><p class="muted" style="margin:0 0 12px">Live calls every Thursday at 7:00 PM. Tap "I'll be there" so Coach Mara knows to expect you.</p>${up.map(s=>row(s,0)).join("")}</div><div class="panel"><h2>Replays</h2><p class="muted" style="margin:0 0 12px">Missed a call? Every session is recorded.</p>${past.map(s=>row(s,1)).join("")}</div></div>`}
+function hwChip(h){return h.status==="Reviewed"?`<span class="chip ok">Reviewed</span>`:h.status==="Submitted"?`<span class="chip wait">Waiting for feedback</span>`:daysTo(h.due)<0?`<span class="chip new">Overdue</span>`:`<span class="chip">Due ${when(h.due)}</span>`}
+function vHomework(){return`<div class="panel"><h2>Homework</h2><p class="muted" style="margin:0 0 12px">One small assignment per module. Coach Mara reviews every submission personally.</p><div class="list">${D.homework.map(h=>`<button class="item" data-hw="${h.id}" style="text-align:left;width:100%"><div class="ic" style="background:var(--card);color:var(--gold2)">${h.m}</div><div style="flex:1"><b>${esc(h.title)}</b><small>Module ${h.m} · due ${fmt(h.due)}</small>${h.feedback?`<div class="fb">${esc(h.feedback)}</div>`:""}</div>${hwChip(h)}</button>`).join("")}</div></div>`}
+function vCommunity(){return`<div class="grid2"><div class="panel"><h2>Community</h2><p class="muted" style="margin:0 0 12px">Ask questions, share wins and cheer each other on.</p>${D.posts.map(p=>`<article class="post"><header><span class="av" style="background:${p.c}">${esc(p.who[0])}</span><div><b>${esc(p.who)}</b><small class="muted" style="display:block">${fmt(p.when)}</small></div></header><div>${esc(p.text)}</div>${p.replies.map(r=>`<div class="reply${r.coach?" coach":""}"><b style="font-size:14px">${esc(r.who)}${r.coach?" · Coach":""}</b><div>${esc(r.text)}</div></div>`).join("")}</article>`).join("")}</div>
+  <div class="panel" style="align-self:start"><h3>Ask the group</h3><form id="postForm"><textarea id="postIn" placeholder="Share a question or a small win…" aria-label="New post"></textarea><button class="btn gold" style="margin-top:10px;width:100%">Post to the community</button></form><p class="muted" style="font-size:13px;margin-top:10px">Coach Mara answers questions within a day. In this demo she replies right away.</p></div></div>`}
+const RES=[["PDF","#ff7aa8","One-line offer worksheet","Fill-in-the-blanks to write your offer in 10 minutes."],["SHEET","#5fe3a8","Weekly content calendar","The 3-post rhythm, ready to copy for each week."],["DOC","#6db4ff","Reply and price scripts","Copy-paste replies for comments, DMs and \"how much?\"."],["PDF","#ff7aa8","Launch day checklist","Everything to post, send and check on launch day."],["VIDEO","#D9502F","Replay notes, weeks 1 and 2","Key takeaways and timestamps from each live call."],["LINK","#a77bff","Caption swipe file","20 caption examples from past students."]];
+function vResources(){return`<div class="panel"><h2>Resources</h2><p class="muted" style="margin:0 0 14px">Worksheets, templates and replay notes for every module.</p><div class="res">${RES.map(([t,c,n,d],i)=>`<button class="rcard" data-res="${i}"><span class="ft" style="background:${c}33;color:${c}">${t}</span><h3 style="font-size:17px">${esc(n)}</h3><small class="muted">${esc(d)}</small></button>`).join("")}</div></div>`}
+
+/* ---------- coach ---------- */
+function joyRow(){return{name:"Joy Mendoza (you)",c:"#FF8A66",p:pct(),last:0,hw:D.homework.find(h=>h.id==="h2").status,att:2}}
+function vStudents(){const all=[joyRow(),...D.students],avg=Math.round(all.reduce((a,s)=>a+s.p,0)/all.length),stuck=all.filter(s=>s.last<=-5);
+  return`<div class="kpis"><div class="kpi"><b>${all.length}</b><span>Students enrolled</span></div><div class="kpi"><b>${avg}%</b><span>Average progress</span></div><div class="kpi"><b style="color:var(--red)">${toReview().length+3}</b><span>Homework to review</span></div><div class="kpi"><b>${stuck.length}</b><span>Quiet for 5+ days</span></div></div>
+  <div class="panel"><h2>${stuck.length?`${stuck.length} students have gone quiet. A friendly nudge helps.`:"Everyone is moving along nicely."}</h2><p class="muted" style="margin:0 0 12px">Progress, last activity, homework and live call attendance for each student.</p>
+  <div style="overflow-x:auto"><table class="stu"><thead><tr><th>Student</th><th>Progress</th><th>Last active</th><th>Latest homework</th><th>Live calls</th><th></th></tr></thead><tbody>
+  ${all.map(s=>`<tr><td><span style="display:flex;gap:10px;align-items:center"><span class="av" style="background:${s.c}">${esc(s.name[0])}</span><b>${esc(s.name)}</b></span></td><td><span style="display:flex;gap:8px;align-items:center"><span class="pbar"><i style="width:${s.p}%"></i></span>${s.p}%</span></td><td>${s.last===0?"Today":s.last===-1?"Yesterday":`${-s.last} days ago`}</td><td>${s.hw==="Reviewed"?`<span class="chip ok">Reviewed</span>`:s.hw==="Submitted"?`<span class="chip wait">To review</span>`:`<span class="chip">Not started</span>`}</td><td>${s.att} of 2</td><td>${s.last<=-5?`<button class="btn" data-nudge="${esc(s.name)}" style="min-height:36px;padding:4px 12px">Send nudge</button>`:""}</td></tr>`).join("")}</tbody></table></div></div>`}
+function vReview(){const mine=toReview(),others=[["Ana Cruz","Plan next week's 3 posts"],["Carla Diaz","Plan next week's 3 posts"],["Eli Santos","Plan next week's 3 posts"]];
+  return`<div class="panel"><h2>${mine.length+others.length} submissions waiting for your feedback</h2><p class="muted" style="margin:0 0 12px">Joy's submissions below are live: give feedback and switch to Student view to see it arrive.</p><div class="list">
+  ${mine.map(h=>`<div class="item" style="display:block"><div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span class="av" style="background:#FF8A66">J</span><div><b>Joy Mendoza · ${esc(h.title)}</b><small>Module ${h.m}</small></div></div><div class="fb" style="border-color:var(--blue);background:rgba(109,180,255,.08)">${esc(h.answer)}</div><textarea id="fb_${h.id}" placeholder="Write your feedback for Joy…" style="margin-top:10px;min-height:80px"></textarea><button class="btn gold" data-give="${h.id}" style="margin-top:8px">Send feedback</button></div>`).join("")}
+  ${others.map(([n,t])=>`<div class="item"><span class="av" style="background:#6db4ff">${n[0]}</span><div style="flex:1"><b>${esc(n)} · ${esc(t)}</b><small>Sample submission</small></div><span class="chip wait">To review</span></div>`).join("")}
+  ${!mine.length?`<p class="muted">Joy has no submissions waiting. Submit homework in Student view to try the review flow.</p>`:""}</div></div>`}
+function vAnnounce(){return`<div class="grid2"><div class="panel"><h2>Post an announcement</h2><p class="muted" style="margin:0 0 12px">It shows on every student's Home page.</p><form id="annForm"><textarea id="annIn" placeholder="For example: Replay is up! See you Thursday."></textarea><button class="btn gold" style="margin-top:10px">Post announcement</button></form></div>
+  <div class="panel"><h2>Recent</h2>${D.announce.map(a=>`<div class="item" style="margin-top:8px"><div class="ic" style="background:var(--gold2);color:#ffffff">M</div><div><small>${fmt(a.when)}</small><div>${esc(a.text)}</div></div></div>`).join("")}</div></div>`}
+
+function render(){renderTabs();const V={home:vHome,lessons:vLessons,live:vLive,homework:vHomework,community:vCommunity,resources:vResources,students:vStudents,review:vReview,announce:vAnnounce};$("view").innerHTML=(V[tab]||vHome)()}
+
+/* ---------- drawer ---------- */
+function openDrawer(html){$("drawer").innerHTML=html;$("scrim").hidden=$("drawer").hidden=false}
+function closeDrawer(){$("scrim").hidden=$("drawer").hidden=true}
+function openLesson(id){const l=lessonById(id),dn=D.done.includes(id),m=D.modules.find(x=>x.n===l.m);
+  openDrawer(`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="chip">Module ${l.m} · ${esc(m.title)}</span><button class="x" data-close aria-label="Close">×</button></div>
+  <h2 style="font-size:24px;margin-bottom:12px">${esc(l.title)}</h2><div class="player"><div class="play"></div><small>${l.min} min video · plays here in the live version</small></div>
+  <p>${esc(l.summary)}</p><h3 style="font-size:17px;margin-top:14px">Your action step</h3><p class="muted">Take 10 minutes after watching to apply this to your own business, then share what you tried in the Community tab.</p>
+  <button class="btn ${dn?"":"gold"}" data-complete="${id}" style="width:100%;margin-top:10px">${dn?"✓ Completed (tap to undo)":"Mark lesson complete"}</button>`)}
+function openHw(id){const h=D.homework.find(x=>x.id===id);
+  openDrawer(`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">${hwChip(h)}<button class="x" data-close aria-label="Close">×</button></div>
+  <h2 style="font-size:24px;margin-bottom:6px">${esc(h.title)}</h2><p class="muted">Module ${h.m} · due ${fmt(h.due,{weekday:"long",month:"short",day:"numeric"})}</p>
+  ${h.status==="Not started"?`<textarea id="hwIn" placeholder="Write your answer here…"></textarea><button class="btn gold" data-submit="${id}" style="width:100%;margin-top:10px">Submit to Coach Mara</button>`:
+   `<h3 style="font-size:17px;margin-top:10px">Your answer</h3><div class="fb" style="border-color:var(--blue);background:rgba(109,180,255,.08)">${esc(h.answer)}</div>
+    <h3 style="font-size:17px;margin-top:14px">Coach feedback</h3>${h.feedback?`<div class="fb">${esc(h.feedback)}</div>`:`<p class="muted">Coach Mara will review this within 48 hours. Tip: switch to Coach view to try giving feedback yourself.</p>`}`}`)}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if(d.t){tab=d.t;render();scrollTo({top:0,behavior:"smooth"});return}
+  if(d.m){mode=d.m;tab=mode==="student"?"home":"students";render();return}
+  if("close" in d){closeDrawer();return}
+  if(d.open){openLesson(d.open);return}
+  if(d.mod){tab="lessons";render();setTimeout(()=>{const el=$("mod"+d.mod);el&&el.scrollIntoView({behavior:"smooth",block:"start"})},50);return}
+  if(d.complete){const i=D.done.indexOf(d.complete);if(i>=0)D.done.splice(i,1);else D.done.push(d.complete);save();closeDrawer();render();
+    if(i<0){const nl=nextLesson();toast(nl?`Lesson done! You're at ${pct()}%. Next up: ${nl.title}.`:"You finished every lesson. Amazing work!")}return}
+  if(d.rsvp){const i=D.rsvp.indexOf(d.rsvp);if(i>=0)D.rsvp.splice(i,1);else{D.rsvp.push(d.rsvp);toast("You're on the list! A reminder goes out an hour before the call.")}save();render();return}
+  if(d.replay){toast("The replay plays right here in the live version.");return}
+  if(d.res!==undefined){toast(`"${RES[+d.res][2]}" opens or downloads in the live version.`);return}
+  if(d.hw){openHw(d.hw);return}
+  if(d.submit){const v=($("hwIn").value||"").trim();if(!v){$("hwIn").focus();return}const h=D.homework.find(x=>x.id===d.submit);h.answer=v;h.status="Submitted";save();closeDrawer();render();toast("Submitted! Coach Mara will send feedback soon.");return}
+  if(d.give){const v=($("fb_"+d.give).value||"").trim();if(!v){$("fb_"+d.give).focus();return}const h=D.homework.find(x=>x.id===d.give);h.feedback=v;h.status="Reviewed";save();render();toast("Feedback sent to Joy. Switch to Student view to see it.");return}
+  if(d.nudge){toast(`A friendly check-in message was sent to ${d.nudge}.`);return}
+});
+$("scrim").onclick=closeDrawer;addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
+document.addEventListener("submit",e=>{
+  if(e.target.id==="postForm"){e.preventDefault();const v=$("postIn").value.trim();if(!v)return;const p={id:"p"+Date.now(),who:"Joy",c:"#FF8A66",when:TODAY,text:v,replies:[]};D.posts.unshift(p);save();render();toast("Posted! Coach Mara usually replies within a day.");
+    setTimeout(()=>{p.replies.push({who:"Coach Mara",coach:true,text:"Great question, Joy! Let's dig into this together on Thursday's live call too."});save();if(tab==="community"&&mode==="student")render();else toast("Coach Mara replied to your post.")},2000)}
+  if(e.target.id==="annForm"){e.preventDefault();const v=$("annIn").value.trim();if(!v)return;D.announce.unshift({when:TODAY,text:v});save();render();toast("Announcement posted. Students see it on their Home page.")}
+});
+$("reset").onclick=()=>{try{localStorage.removeItem(KEY)}catch{}D=null;load();mode="student";tab="home";render();toast("Demo reset. Everything is back to the start.")};
+$("lfill").onclick=()=>{$("luser").value="demo";$("lpass").value="edge2026";$("lerr").textContent=""};
+$("lform").addEventListener("submit",e=>{e.preventDefault();if($("luser").value.trim().toLowerCase()==="demo"&&$("lpass").value==="edge2026"){try{sessionStorage.setItem("ade-coach-in","1")}catch{}$("login").classList.add("out")}else $("lerr").textContent="Those details don't match. Tap the demo box to fill them in."});
+try{if(sessionStorage.getItem("ade-coach-in"))$("login").classList.add("out")}catch{}
+render();
+}
+</script>
+</body>
+</html>
